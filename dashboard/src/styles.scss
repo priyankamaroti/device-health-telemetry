@@ -1,0 +1,31 @@
+@import '@ionic/angular/css/core.css';
+@import '@ionic/angular/css/normalize.css';
+@import '@ionic/angular/css/structure.css';
+@import '@ionic/angular/css/typography.css';
+@import '@ionic/angular/css/palettes/dark.system.css';
+
+:root {
+  color-scheme: light dark;
+  --page: #f6f7f8;
+  --surface: #ffffff;
+  --line: #dfe2e5;
+  --text-muted: #5f666d;
+  --series: #257de0;
+  --good: #0a8a1d;
+  --critical: #dc3c3d;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101112;
+    --surface: #191919;
+    --line: #34373a;
+    --text-muted: #a3a8ad;
+    --series: #338ced;
+    --good: #0aac23;
+  }
+}
+
+ion-content {
+  --background: var(--page);
+}

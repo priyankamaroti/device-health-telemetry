@@ -1,0 +1,98 @@
+<ion-app>
+  <ion-header>
+    <ion-toolbar>
+      <ion-title>Device health</ion-title>
+      <ion-badge slot="end" color="medium" class="source">{{ source.label }}</ion-badge>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-content>
+    @if (error(); as message) {
+      <p class="notice" role="alert">Could not load data: {{ message }}</p>
+    }
+
+    @if (devices() === undefined) {
+      @if (!error()) {
+        <div class="notice"><ion-spinner aria-hidden="true" /><p>Connecting…</p></div>
+      }
+    } @else if (deviceRows().length === 0) {
+      <p class="notice">No devices yet. Run <code>python -m telemetry.cli stream --publish</code> to add this computer.</p>
+    } @else {
+      <div class="layout">
+        <nav aria-label="Devices">
+          <h2>Devices</h2>
+          <ion-list lines="none">
+            @for (row of deviceRows(); track row.reading.deviceId) {
+              <ion-item button [detail]="false" [class.selected]="row.reading.deviceId === selectedId()"
+                        (click)="selectedId.set(row.reading.deviceId)">
+                <ion-icon slot="start" [name]="row.icon" [class]="row.icon" aria-hidden="true" />
+                <ion-label>
+                  <strong>{{ row.reading.deviceId }}</strong>
+                  <p>{{ row.text }}</p>
+                </ion-label>
+              </ion-item>
+            }
+          </ion-list>
+        </nav>
+
+        <main>
+          <div class="heading">
+            <h2>{{ selectedId() }}</h2>
+            <p class="legend"><span class="key"></span>Flagged anomaly</p>
+          </div>
+
+          <div class="charts">
+            @for (chart of charts(); track chart.key) {
+              <app-line-chart [label]="chart.label" [points]="chart.points" [anomalies]="chart.anomalies" />
+            }
+          </div>
+
+          <details>
+            <summary>Latest readings as a table</summary>
+            <div class="scroll">
+              <table>
+                <thead>
+                  <tr><th>Time</th>
+                    @for (chart of charts(); track chart.key) { <th class="num">{{ chart.label }}</th> }
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (r of newestFirst(); track r.recordedAt) {
+                    <tr><td>{{ r.recordedAt | date: 'HH:mm:ss' }}</td>
+                      @for (chart of charts(); track chart.key) {
+                        <td class="num">{{ r[chart.key] | number: '1.1-1' }}%</td>
+                      }
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </main>
+
+        <aside aria-label="Recent anomalies">
+          <h2>Recent anomalies</h2>
+          @for (a of anomalies(); track a.deviceId + a.recordedAt + a.metric) {
+            <button type="button" class="event" (click)="selectedId.set(a.deviceId)">
+              <span class="event-top">
+                <strong>{{ signalFor(a.metric)?.label ?? a.metric }}</strong>
+                <time>{{ a.recordedAt | date: 'HH:mm' }}</time>
+              </span>
+              <span>{{ a.deviceId }}</span>
+              <span class="detail">
+                @if (a.metric === 'battery_drain_per_min') {
+                  lost {{ a.value | number: '1.1-1' }}% a minute, usually {{ a.baseline | number: '1.1-1' }}%
+                } @else {
+                  {{ a.value | number: '1.0-0' }}%, usually {{ a.baseline | number: '1.0-0' }}%
+                }
+                (z = {{ a.zScore | number: '1.1-1' }})
+              </span>
+            </button>
+          } @empty {
+            <p class="detail">None flagged so far.</p>
+          }
+        </aside>
+      </div>
+    }
+  </ion-content>
+</ion-app>

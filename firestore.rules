@@ -1,0 +1,20 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // The dashboard only reads. All writes come from the Python pipeline, whose
+    // service account bypasses these rules, so no browser can write at all.
+    //
+    // Reading is public so the demo link works without a login. For real device
+    // data, change `if true` to `if request.auth != null` and add a sign-in.
+    match /devices/{deviceId} {
+      allow read: if true;
+      match /readings/{readingId} {
+        allow read: if true;
+      }
+    }
+    match /anomalies/{anomalyId} {
+      allow read: if true;
+    }
+  }
+}

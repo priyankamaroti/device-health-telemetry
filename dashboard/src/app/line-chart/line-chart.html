@@ -1,0 +1,48 @@
+<header>
+  <h3>{{ label() }}</h3>
+  @if (latest(); as now) {
+    <p class="now">{{ now.value | number: '1.0-1' }}<span>%</span></p>
+  }
+</header>
+
+<div class="frame">
+  <div class="axis" aria-hidden="true">
+    @for (value of gridValues; track value) {
+      <span [style.top.px]="scale().y(value)">{{ value }}</span>
+    }
+  </div>
+
+  <div #plot class="plot" (pointermove)="onPointerMove($event)" (pointerleave)="onPointerLeave()">
+    <svg [attr.width]="width()" [attr.height]="height" role="img"
+         [attr.aria-label]="label() + ' over time, ' + markers().length + ' anomalies flagged'">
+      @for (value of gridValues; track value) {
+        <line class="grid" x1="0" [attr.x2]="width()" [attr.y1]="scale().y(value)" [attr.y2]="scale().y(value)" />
+      }
+      <path class="line" [attr.d]="path()" />
+      @if (hovered(); as h) {
+        <line class="crosshair" y1="0" [attr.y2]="height" [attr.x1]="scale().x(h.time)" [attr.x2]="scale().x(h.time)" />
+        <circle class="dot" r="4" [attr.cx]="scale().x(h.time)" [attr.cy]="scale().y(h.value)" />
+      }
+      @for (m of markers(); track m.time) {
+        <circle class="anomaly" r="5" [attr.cx]="scale().x(m.time)" [attr.cy]="scale().y(m.value)" />
+      }
+    </svg>
+
+    @if (hovered(); as h) {
+      <div class="tooltip" [class.flip]="scale().x(h.time) > width() / 2" [style.left.px]="scale().x(h.time)">
+        <strong>{{ h.value | number: '1.0-1' }}%</strong>
+        <span>{{ h.time | date: 'HH:mm:ss' }}</span>
+        @if (h.anomaly; as a) {
+          <span class="flag">Anomaly, z = {{ a.zScore | number: '1.1-1' }}</span>
+        }
+      </div>
+    }
+  </div>
+</div>
+
+@if (points().length > 1) {
+  <footer>
+    <span>{{ points()[0].time | date: 'HH:mm' }}</span>
+    <span>{{ latest()!.time | date: 'HH:mm' }}</span>
+  </footer>
+}

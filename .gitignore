@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+.pytest_cache/
+.venv/
+pipeline/data/
+
+# Firebase. Never commit a service account key: it gives full access.
+*service-account*.json
+*firebase-adminsdk*.json
+.firebase/
+.firebaserc
+*-debug.log
+
+# Dashboard
+node_modules/
+dashboard/dist/
+dashboard/.angular/
+
+.DS_Store

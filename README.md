@@ -1,5 +1,7 @@
 # Device Health Telemetry
 
+**[Open the live demo](https://device-health-a145e.web.app/)**
+
 A Python pipeline that collects CPU, memory, disk and battery readings, cleans and
 checks them, stores them in SQL, and flags unusual values. An Ionic and Angular
 dashboard shows the results live through Firebase Firestore.
